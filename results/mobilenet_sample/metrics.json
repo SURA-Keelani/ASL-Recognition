@@ -1,0 +1,11 @@
+{
+  "scope": "repository sample images only; not an independent full test set",
+  "model": "mobilenet.keras",
+  "sha256": "71003d4e28ccef18db3f3ad66d6cd3fb6428c79656f18bf53d3bd6eef436a98e",
+  "samples": 28,
+  "correct": 28,
+  "sample_accuracy": 1.0,
+  "missing_classes": [
+    "del"
+  ]
+}
