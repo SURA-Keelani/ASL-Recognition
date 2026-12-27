@@ -1,6 +1,3 @@
 # Results
 
-Run python -m src.smoke_test to generate a sample-only report in
-results/mobilenet_sample. The repository currently includes 28 labeled examples,
-not a full independent test set. No accuracy from those examples should be
-presented as full-dataset accuracy.
+The verified MobileNet sample evaluation is committed in [mobilenet_sample/](mobilenet_sample/). It contains 28/28 correct predictions across the repository's 28 labeled examples (no del sample). This is not a full independent test set. Run python -m src.smoke_test to reproduce the sample report.
