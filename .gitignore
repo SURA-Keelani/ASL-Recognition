@@ -29,3 +29,9 @@ Thumbs.db
 
 # Training dataset
 data/asl_alphabet_train/
+
+# Local model checkpoints and generated results
+models/*
+!models/README.md
+results/*
+!results/README.md

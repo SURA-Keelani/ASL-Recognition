@@ -10,6 +10,36 @@
 ![Classes](https://img.shields.io/badge/Classes-29-purple?style=for-the-badge)
 ![Academic Accuracy](https://img.shields.io/badge/Reported%20Academic%20Accuracy-99.5%25-success?style=for-the-badge)
 
+
+## Recovered MobileNet — local verification in progress
+
+The original Keras 3.3.3 HDF5 model failed legacy deserialization under modern
+Keras. The original MobileNet architecture was rebuilt with no new pretrained
+weights, and the saved weights loaded successfully into a 29-class model
+(3,363,805 parameters). The recovered checkpoint was saved locally in modern
+Keras format. Prediction and sample evaluation are pending verification.
+
+Place the recovered file at `models/mobilenet.keras`, then:
+
+```powershell
+python -m unittest discover -s tests -v
+python -m src.smoke_test
+python -m streamlit run app/streamlit_app.py
+```
+
+The sample evaluation uses the 28 repository images (no del sample); it is not
+a full-dataset accuracy estimate. Streamlit classifies individual still images
+and allows manual confirmation to compose text. This is fingerspelling, not
+full ASL-to-language translation. The static model cannot fully represent
+motion-dependent signs such as J and Z.
+
+To rebuild from the original HDF5 file:
+
+```powershell
+python -m src.recover_model --source "path/to/mobilenet.h5"
+```
+
+
 ## Project Overview
 
 ASL to All Languages is an AI-powered American Sign Language
