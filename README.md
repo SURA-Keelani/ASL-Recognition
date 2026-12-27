@@ -10,6 +10,57 @@
 ![Classes](https://img.shields.io/badge/Classes-29-purple?style=for-the-badge)
 ![Academic Accuracy](https://img.shields.io/badge/Reported%20Academic%20Accuracy-99.5%25-success?style=for-the-badge)
 
+
+## Recovered MobileNet — verified local demo
+
+The original Keras 3.3.3 HDF5 model failed legacy deserialization under modern
+Keras. The original MobileNet architecture was rebuilt with no new pretrained
+weights, and the saved weights loaded successfully into a 29-class model
+(3,363,805 parameters). The recovered checkpoint was saved locally in modern
+Keras format and is now committed at [models/mobilenet.keras](models/mobilenet.keras). On December 27, 2026, the recovered model loaded successfully and all 28 repository sample predictions were correct. Three automated inference tests passed on Windows / Python 3.12.16.
+
+The recovered file is included at `models/mobilenet.keras`. From the project root in the configured Python 3.12 environment, run:
+
+```powershell
+python -m unittest discover -s tests -v
+python -m src.smoke_test
+python -m streamlit run app/streamlit_app.py
+```
+
+The sample evaluation uses the 28 repository images (no del sample); it is not
+a full-dataset accuracy estimate. Streamlit classifies individual still images
+and allows manual confirmation to compose text. This is fingerspelling, not
+full ASL-to-language translation. The static model cannot fully represent
+motion-dependent signs such as J and Z.
+
+### Verified sample results
+
+| Metric | Result |
+| --- | ---: |
+| Repository sample images | 28 |
+| Correct predictions | 28 |
+| Sample-only accuracy | **100% (28/28)** |
+| Missing sample class | `del` |
+| Inference unit tests | 3/3 passed |
+| Recovered model parameters | 3,363,805 |
+
+[Metrics JSON](results/mobilenet_sample/metrics.json) · [Per-image predictions](results/mobilenet_sample/predictions.csv)
+
+**Important:** the sample set contains one image per represented class and is not an independent full-dataset evaluation. The original academic poster's 99.5% is historical and has not been independently reproduced; the two figures are not comparable.
+
+### ASL Studio
+
+![MobileNet prediction for W in the local Streamlit application](assets/demo/asl-studio-upload.webp)
+
+Local functional checks confirmed image upload, camera snapshot (W), manual sign confirmation, and text composition/export (HELLO, reported by the project owner). The camera image is not published to protect personal surroundings. Model scores are uncalibrated, and a successful camera example does not establish general webcam accuracy. The application is locally tested, not publicly hosted.
+
+To rebuild from the original HDF5 file:
+
+```powershell
+python -m src.recover_model --source "path/to/mobilenet.h5"
+```
+
+
 ## Project Overview
 
 ASL to All Languages is an AI-powered American Sign Language
@@ -25,7 +76,7 @@ maintainable, and memory-efficient machine learning codebase.
 
 The original academic prototype demonstrates text and voice output,
 while the current source code focuses on image classification,
-model training, evaluation, and prediction.
+model training, evaluation, prediction and interactive fingerspelling with text export.
 
 ---
 
@@ -44,6 +95,7 @@ model training, evaluation, and prediction.
 - Image prediction with confidence scores.
 - Modular and reusable Python code.
 - Academic project documentation and demonstration.
+- Recovered MobileNet checkpoint and local Streamlit interface with text composition.
 
 ---
 
@@ -157,7 +209,11 @@ Sample test images are included in the repository.
 ```text
 ASL-Recognition/
 │
+├── .streamlit/
+├── app/
+│   └── streamlit_app.py
 ├── assets/
+│   ├── demo/
 │   └── poster.png
 │
 ├── data/
@@ -172,8 +228,17 @@ ASL-Recognition/
 │   ├── Final_Project_DA499.docx
 │   └── poster.pdf
 │
+├── models/
+│   └── mobilenet.keras
+├── results/
+│   └── mobilenet_sample/
+├── tests/
+│   └── test_inference.py
 ├── src/
 │   ├── __init__.py
+│   ├── recover_model.py
+│   ├── inference.py
+│   ├── smoke_test.py
 │   ├── config.py
 │   ├── data_loader.py
 │   ├── models.py
@@ -199,6 +264,9 @@ ASL-Recognition/
 | `evaluate.py` | Model evaluation and performance metrics |
 | `predict.py` | Image inference and class prediction |
 | `utils.py` | Shared utility functions |
+| `recover_model.py` | Reconstruct MobileNet and load archived HDF5 weights |
+| `inference.py` | Original BGR preprocessing and prediction/text actions |
+| `smoke_test.py` | Evaluate the 28 repository examples |
 | `__init__.py` | Python package initialization |
 | `da499_sura_keelani.py` | Original academic implementation |
 
@@ -206,8 +274,6 @@ The original academic script is retained for historical reference.
 The modular source files represent the refactored implementation.
 
 ---
-
-## Installation
 
 ## Usage
 
@@ -241,7 +307,7 @@ python -m src.evaluate --model all
 ### 3. Predict an ASL Sign
 
 ```bash
-python -m src.predict --model cnn --image data/asl_alphabet_test/A_test.jpg
+python -m src.predict --model mobilenet --image data/asl_alphabet_test/A_test.jpg
 ```
 
 ### Supported Models
@@ -269,6 +335,8 @@ python -m src.train --help
 python -m src.evaluate --help
 python -m src.predict --help
 ```
+
+## Installation
 
 ### 1. Clone the Repository
 
@@ -438,7 +506,7 @@ The original implementation also used its test split during
 validation, which limits the independence of the reported result.
 
 A new full-scale training and independent evaluation are
-required to establish updated performance metrics.
+required to establish updated performance metrics. The recovered model's 28/28 sample result is separately documented above.
 
 ---
 
@@ -446,16 +514,14 @@ required to establish updated performance metrics.
 
 - Full-dataset retraining has not yet been completed
   for the refactored implementation.
-- Pretrained project-specific model weights are not
-  currently included in the repository.
+- The recovered MobileNet checkpoint is included; weights for the other four architectures are not included.
 - Full-scale training may require additional computational
   resources.
 - The current implementation focuses on alphabet-level
   image classification rather than continuous sign language
   translation.
-- The original academic prototype demonstrates text and voice
-  functionality, which is not exposed as a complete application
-  in the current modular source code.
+- The local demo composes text from manually confirmed static sign predictions. Voice output and multilingual translation are not implemented in this refactor.
+- Training-lineage uncertainty and the small sample set prevent claims of independent accuracy or real-world generalization.
 
 ---
 
